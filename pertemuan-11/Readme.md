@@ -31,7 +31,14 @@ melalui fungsi
 foreach . 
 bersihkan()
 6. Penanganan kondisi ketika data kontak tidak tersedia. 
-## Pengujian Integrasi Koneksi
+
 ## Pengujian Integrasi Koneksi (Pertemuan 11)
 Integrasi Berkas Koneksi: Pemanggilan require_once("koneksi.php"); pada index.php sudah sesuai dan tidak ada kesalahan penulisan.
 Ketersediaan Koneksi: File index.php sudah memuat koneksi.php sebelum baris kode yang membutuhkan variabel $koneksi, dan pengecekan kegagalan koneksi (die()) tetap berada di dalam koneksi.php.
+
+##hasil akhir
+Persiapan: Penyalinan baseline P10 ke pertemuan-11\, pengecekan layanan Apache & MySQL di Laragon, serta verifikasi basis data db_pwd_nim dan tabel tbl_kontak_nim di phpMyAdmin.
+Koneksi (koneksi.php): Pembuatan berkas koneksi dengan MySQLi serta hasil uji coba saat koneksi berhasil maupun gagal.
+Integrasi (index.php): Pemuatan koneksi.php dengan require_once() dan hasil pengujian akses halaman utama.
+Operasi READ & Tampilan: Hasil eksekusi kueri SELECT, pengambilan data dengan mysqli_fetch_assoc(), serta pengujian tampilan data di web (termasuk saat tabel kosong).
+Ekspor Basis Data: Proses ekspor dan penyimpanan berkas
