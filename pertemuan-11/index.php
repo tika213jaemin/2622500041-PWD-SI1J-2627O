@@ -15,16 +15,19 @@ if (!$hasil) {
     die("Kueri SELECT gagal dijalankan: " . mysqli_error($koneksi));
 }
 
-// Mengambil hasil kueri sebagai larik asosiatif.
+//P11 Mengambil hasil kueri sebagai larik asosiatif.
 $dataKontak = [];
 
 while ($baris = mysqli_fetch_assoc($hasil)) {
     $dataKontak[] = $baris;
 }
+// P11: Pengujian sementara hasil pengambilan data. 
+/* echo "<pre>"; 
+var_dump($dataKontak); 
+echo "</pre>"; */ 
 
 // P9: Memproses data formulir dan menyimpannya ke dalam session.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
     $nama = trim((string) ($_POST["nama"] ?? ""));
     $email = trim((string) ($_POST["email"] ?? ""));
     $semesterForm = trim((string) ($_POST["semester"] ?? ""));
