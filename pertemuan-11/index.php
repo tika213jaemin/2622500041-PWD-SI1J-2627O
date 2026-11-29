@@ -568,7 +568,7 @@ $teknologiWeb = ["HTML", "CSS", "JavaScript", "PHP", "MySQL"];
 
                         </section>
 
-                    <?php endforeach; ?>2qaw4sy6yh
+                    <?php endforeach; ?>
                 <?php else: ?>
 
                     <p>Belum ada data kontak yang tersimpan.</p>
