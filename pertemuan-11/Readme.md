@@ -31,3 +31,7 @@ melalui fungsi
 foreach . 
 bersihkan()
 6. Penanganan kondisi ketika data kontak tidak tersedia. 
+## Pengujian Integrasi Koneksi
+## Pengujian Integrasi Koneksi (Pertemuan 11)
+Integrasi Berkas Koneksi: Pemanggilan require_once("koneksi.php"); pada index.php sudah sesuai dan tidak ada kesalahan penulisan.
+Ketersediaan Koneksi: File index.php sudah memuat koneksi.php sebelum baris kode yang membutuhkan variabel $koneksi, dan pengecekan kegagalan koneksi (die()) tetap berada di dalam koneksi.php.
