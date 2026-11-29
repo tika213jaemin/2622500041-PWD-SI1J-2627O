@@ -13,3 +13,21 @@ lokal.
 • Password: "" menunjukkan bahwa kata sandi dikosongkan sesuai konfigurasi MySQL lokal yang 
 digunakan. 
 • Database: nama basis data yang akan diakses oleh aplikasi. 
+
+# Hasil Akhir P11
+1. Koneksi PHP dengan MySQL menggunakan MySQLi melalui berkas 
+2. Pengambilan data kontak dari tabel 
+tbl_kontak_nim 
+koneksi.php . 
+menggunakan perintah SQL 
+3. Pengolahan hasil kueri menggunakan 
+mysqli_fetch_assoc() 
+SELECT . 
+dan larik PHP. 
+4. Penyajian data kontak dari basis data pada halaman web menggunakan perulangan 
+5. Pengamanan keluaran HTML menggunakan 
+htmlspecialchars() 
+melalui fungsi 
+foreach . 
+bersihkan()
+6. Penanganan kondisi ketika data kontak tidak tersedia. 
