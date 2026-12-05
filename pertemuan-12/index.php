@@ -88,6 +88,17 @@ $prodi = is_string($_POST["prodi"] ?? null)
 $pesan = is_string($_POST["pesan"] ?? null) 
   ? trim($_POST["pesan"]) 
   : ""; 
+  // Mengambil data checkbox. 
+$minatInput = $_POST["minat"] ?? []; 
+$minatValid = []; 
+
+if (is_array($minatInput)) { 
+ foreach ($minatInput as $pilihan) { 
+    if (is_string($pilihan) && in_array($pilihan, ["HTML", "CSS"], true)) { 
+        $minatValid[] = $pilihan; 
+         } 
+    } 
+} 
 // P6: PHP dasar dan pemrograman sisi peladen.
 
 // Bagian 1: Variabel dan konstanta.
