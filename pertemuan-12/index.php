@@ -147,6 +147,130 @@ if (!in_array($prodi, ["SI", "TI"], true)) {
 if ($pesan === "" || strlen($pesan) > 300) { 
      $errors[] = "Pesan harus diisi dan maksimal 300 karakter."; 
 } 
+ // Menyimpan input untuk ditampilkan kembali jika validasi gagal. 
+  $oldInput = [ 
+    "nama" => $nama, 
+    "email" => $email, 
+    "semester" => $semesterForm, 
+    "tanggal" => $tanggal, 
+    "jenis_pesan" => $jenisPesan, 
+    "minat" => $minatValid, 
+    "prodi" => $prodi, 
+    "pesan" => $pesan 
+  ]; 
+ 
+  if (count($errors) > 0) { 
+    // Menyimpan pesan kesalahan dan input lama ke session. 
+    $_SESSION["form_errors"] = $errors; 
+    $_SESSION["old_input"] = $oldInput; 
+    unset($_SESSION["status_validasi"]); 
+  } else { 
+    // Menggabungkan pilihan minat menjadi satu teks. 
+    $minat = implode(", ", $minatValid); 
+ 
+    // Menyiapkan kueri INSERT. 
+    $sqlInsert = "INSERT INTO tbl_kontak_nim 
+              (nama, email, semester, tanggal, jenis_pesan, minat, prodi, pesan) 
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)"; 
+ 
+    $stmt = mysqli_prepare($koneksi, $sqlInsert); 
+ 
+    if ($stmt) { 
+      // Mengikat nilai ke parameter kueri. 
+      mysqli_stmt_bind_param( 
+        $stmt, 
+        "ssisssss", 
+        $nama, 
+        $email, 
+        $semesterValid, 
+        $tanggal, 
+        $jenisPesan, 
+        $minat, 
+        $prodi, 
+        $pesan 
+    );
+// Menjalankan kueri INSERT. 
+      if (mysqli_stmt_execute($stmt)) { 
+        $_SESSION["status_validasi"] = 
+          "Data berhasil disimpan ke database."; 
+ 
+        unset($_SESSION["form_errors"]); 
+        unset($_SESSION["old_input"]); 
+      } else { 
+        $_SESSION["form_errors"] = [ 
+          "Data gagal disimpan ke database." 
+        ]; 
+ 
+        $_SESSION["old_input"] = $oldInput; 
+        unset($_SESSION["status_validasi"]); 
+      } 
+ 
+      mysqli_stmt_close($stmt); 
+    } else { 
+      $_SESSION["form_errors"] = [ 
+        "Kueri penyimpanan data gagal disiapkan." 
+      ]; 
+ 
+      $_SESSION["old_input"] = $oldInput; 
+      unset($_SESSION["status_validasi"]); 
+    } 
+  } 
+ 
+  // Mengarahkan kembali browser ke halaman GET. 
+  header("Location: index.php#contact"); 
+  exit; 
+} 
+ 
+// P12: Mengambil pesan sementara dari session setelah redirect. 
+$errors = $_SESSION["form_errors"] ?? []; 
+$statusValidasi = $_SESSION["status_validasi"] ?? ""; 
+$oldInput = $_SESSION["old_input"] ?? []; 
+ 
+// Menghapus data sementara agar hanya ditampilkan satu kali. 
+unset($_SESSION["form_errors"]); 
+unset($_SESSION["status_validasi"]); 
+unset($_SESSION["old_input"]); 
+ 
+// P6 
+$nim = "0344300002"; 
+$namaMahasiswa = "Cantika Putih"; 
+$programStudi = "SI"; 
+$tahunAkademik = "2026/2027"; 
+$semester = 4; 
+$ipk = 3.75; 
+$statusAktif = true; 
+$catatanTambahan = null; 
+ 
+const NAMA_MATA_KULIAH = "Pemrograman Web Dasar"; 
+const PROFIL_GITHUB = "satpamal"; 
+ 
+$batasSemester = 8; 
+$sisaSemester = $batasSemester - $semester; 
+$semesterValid = $semester >= 1 && $semester <= $batasSemester; 
+$statusSemester = ($semesterValid && $statusAktif) ? "Sesuai rentang" : "Perlu diperiksa"; 
+ 
+if ($semester < 3) { 
+  $keteranganSemester = "Semester awal"; 
+} elseif ($semester <= 6) { 
+  $keteranganSemester = "Semester menengah"; 
+} else { 
+  $keteranganSemester = "Semester akhir"; 
+} 
+ 
+$namaProdi = ($programStudi == "SI") ? "Sistem Informasi" : (($programStudi == "TI") ? "Teknik 
+Informatika" : "Lainnya"); 
+ 
+switch ($programStudi) { 
+  case "SI": 
+    $fokusProgramStudi = "Sistem informasi dan proses bisnis"; 
+    break; 
+  case "TI": 
+    $fokusProgramStudi = "Komputasi dan pengembangan perangkat lunak"; 
+    break; 
+  default: 
+    $fokusProgramStudi = "Belum ditentukan"; 
+    break; 
+}
 
 // P6: PHP dasar dan pemrograman sisi peladen.
 
