@@ -103,7 +103,7 @@ if (is_array($minatInput)) {
 if (strlen($nama) < 3 || strlen($nama) > 50) { 
   $errors[] = "Nama harus diisi 3 sampai 50 karakter."; 
 } 
-/ Validasi email. 
+// Validasi email. 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { 
      $errors[] = "Alamat email tidak valid."; 
 } 
@@ -216,10 +216,7 @@ if ($pesan === "" || strlen($pesan) > 300) {
     } 
   } 
  
-  // Mengarahkan kembali browser ke halaman GET. 
-  header("Location: index.php#contact"); 
-  exit; 
-} 
+
  
 // P12: Mengambil pesan sementara dari session setelah redirect. 
 $errors = $_SESSION["form_errors"] ?? []; 
@@ -283,9 +280,6 @@ $semester = 1;
 $ipk = 0.00;
 $statusAktif = true;
 $catatanTambahan = null;
-
-const NAMA_MATA_KULIAH = "Pemrograman Web Dasar";
-const PROFIL_GITHUB = "tika213jaemin";
 
 // Bagian 2: Operator.
 $batasSemester = 8;
