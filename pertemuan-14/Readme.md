@@ -193,3 +193,13 @@ Pemisahan tombol formulir tambah dan edit dilakukan berdasarkan kondisi data kon
 **Status:** Selesai
 
 **Catatan kendala:** Tidak ada.
+## E.1 Pemeriksaan Metode Permintaan 
+ - Berkas: `index.php` - Pemeriksaan: `$_SERVER["REQUEST_METHOD"] === "POST"` - Kondisi pemeriksaan: Tetap tersedia
+ - Posisi pemeriksaan: Sebelum pemrosesan data formulir. 
+ 
+**Hasil pemeriksaan aktual:** 
+ Pemeriksaan metode permintaan sudah ditambahkan pada bagian pemrosesan formulir menggunakan $_SERVER["REQUEST_METHOD"]. Dengan pemeriksaan tersebut, kode pemrosesan formulir dijalankan ketika halaman menerima permintaan menggunakan metode POST.
+
+Posisi pemeriksaan: Sebelum proses pengambilan dan validasi data formulir.
+ 
+**Status:** Selesai
