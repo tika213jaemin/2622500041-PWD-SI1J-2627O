@@ -33,3 +33,29 @@ P14.
 **Status pemeriksaan:** Berhasil 
  
 **Catatan kendala:**tidak ada
+
+## B.2 Pemeriksaan Struktur Direktori dan Lingkungan Pengembangan 
+ 
+**Lokasi direktori proyek:** 
+ 
+`C: \laragon \www\pwd\[direktori-proyek] \pertemuan-14\` 
+ 
+**Hasil pemeriksaan struktur direktori:** 
+ - `index.php`: Tersedia - `fungsi.php`: Tersedia - `koneksi.php`: Tersedia- `script.js`: Tersedia - `style.css`: Tersedia - `README.md`: Tersedia - `database p13.sql`: Tersedia
+  `img/` dan berkas `foto-profil.jpg`: Tersedia
+ 
+**Hasil pemeriksaan layanan:** 
+ - Apache: Berjalan- MySQL: Berjalan
+
+**Alamat aplikasi P14:** 
+ 
+`http://localhost/pwd/[direktori-proyek]/pertemuan-14/` 
+ 
+**Hasil pengujian aplikasi:** 
+ - Halaman utama: Dapat diakses - Tampilan profil dan navigasi: Sesuai - Penyajian data kontak: Data berhasil ditampilkan
+**Catatan hasil pemeriksaan:** 
+berhasil
+ 
+**Status pemeriksaan:** Berhasil
+ 
+**Catatan kendala:** tidak ada
