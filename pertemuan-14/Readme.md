@@ -203,3 +203,12 @@ Pemisahan tombol formulir tambah dan edit dilakukan berdasarkan kondisi data kon
 Posisi pemeriksaan: Sebelum proses pengambilan dan validasi data formulir.
  
 **Status:** Selesai
+# E.2 Pemeriksaan Aksi Formulir 
+ - Berkas: `index.php` - Variabel aksi: `$aksiForm` - Nilai yang diizinkan: `tambah` dan `update` - Pemeriksaan menggunakan: `in_array()` - Penanganan aksi tidak valid: Session, redirect, dan `exit`. 
+ 
+**Hasil pemeriksaan aktual:** 
+ Valid
+ 
+**Status:** Selesai
+ 
+**Catatan kendala:**  tidak ada
