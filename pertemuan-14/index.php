@@ -1,4 +1,4 @@
-
+\
 <?php
 session_start();
 
@@ -14,7 +14,6 @@ $dataEdit = null;
 $pesanEdit = "";
 
 // P6: PHP Dasar dan Pemrograman Sisi Peladen.
-
 $nim = "2622500041";
 $namaMahasiswa = "Atikah Lutfiah Ramadhani Rahman";
 $programStudi = "SI";
@@ -138,7 +137,7 @@ if (isset($_GET["id"])) {
     }
 }
 
-// P12: Mengambil dan memvalidasi data formulir.
+// P12 dan P14: Mengambil dan memvalidasi data formulir.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $errors = [];
 
@@ -246,6 +245,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Pesan harus diisi dan maksimal 300 karakter.";
     }
 
+    // Mengambil aksi formulir.
+    $aksi = $_POST["aksi"] ?? "";
+
     // Menyimpan input agar dapat ditampilkan kembali.
     $oldInput = [
         "nama" => $nama,
@@ -263,10 +265,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $_SESSION["old_input"] = $oldInput;
 
         unset($_SESSION["status_validasi"]);
-    } else {
-        $minat = implode(", ", $minatValid);
+    } elseif ($aksi === "update") {
+
+        // P14: Pengiriman formulir edit melalui POST.
+        // Proses UPDATE database dilanjutkan pada tahap berikutnya.
+
+        $idInput = $_POST["id"] ?? "";
+
+        $idValid = filter_var(
+            $idInput,
+            FILTER_VALIDATE_INT,
+            ["options" => ["min_range" => 1]]
+        );
+
+        if ($idValid === false) {
+            $_SESSION["form_errors"] = ["ID data tidak valid."];
+        } else {
+            $_SESSION["form_errors"] = [
+                "Pengiriman formulir edit berhasil diterima. Proses UPDATE akan dilanjutkan pada tahap berikutnya."
+            ];
+        }
+
+        $_SESSION["old_input"] = $oldInput;
+        unset($_SESSION["status_validasi"]);
+
+    } elseif ($aksi === "tambah") {
 
         // P12: Menyimpan data baru (Create).
+        $minat = implode(", ", $minatValid);
+
         $sqlInsert = "INSERT INTO tbl_kontak_2622500041
             (nama, email, semster, tanggal, jenis_pesan, minat, prodi, pesan)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -300,7 +327,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 ];
 
                 $_SESSION["old_input"] = $oldInput;
-
                 unset($_SESSION["status_validasi"]);
             }
 
@@ -312,9 +338,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             ];
 
             $_SESSION["old_input"] = $oldInput;
-
             unset($_SESSION["status_validasi"]);
         }
+
+    } else {
+        $_SESSION["form_errors"] = [
+            "Aksi formulir tidak valid."
+        ];
+
+        $_SESSION["old_input"] = $oldInput;
+        unset($_SESSION["status_validasi"]);
     }
 
     // PRG: Mengarahkan kembali ke halaman utama.
@@ -524,12 +557,14 @@ $minatForm = $recordDitemukan
             method="post"
             novalidate>
 
-            <!-- P14: Mengirim aksi dan primary key -->
             <?php if ($modeEdit && $recordDitemukan): ?>
-                <input type="hidden" name="aksi" value="update" />
-                <input type="hidden" name="id" value="<?= bersihkan($dataEdit["id"]); ?>" />
+                <input type="hidden" name="aksi" value="update">
+                <input
+                    type="hidden"
+                    name="id"
+                    value="<?= bersihkan($dataEdit["id"]); ?>">
             <?php elseif (!$modeEdit): ?>
-                <input type="hidden" name="aksi" value="tambah" />
+                <input type="hidden" name="aksi" value="tambah">
             <?php endif; ?>
 
             <div class="form-group">
@@ -668,14 +703,18 @@ $minatForm = $recordDitemukan
                     required><?= bersihkan($nilaiForm["pesan"] ?? ""); ?></textarea>
             </div>
 
-            <?php if ($modeEdit): ?>
-                <p>
-                    Formulir edit sedang dalam tahap persiapan pengiriman.
-                    Pemrosesan UPDATE akan dilanjutkan pada tahap berikutnya.
-                </p>
-            <?php else: ?>
+            <?php if ($modeEdit && $recordDitemukan): ?>
+
+                <button type="submit">Simpan Perubahan</button>
+
+                <a href="index.php#contact">Batal</a>
+
+            <?php elseif (!$modeEdit): ?>
+
                 <button type="submit">Kirim</button>
+
                 <button type="reset">Batal</button>
+
             <?php endif; ?>
 
             <p
@@ -683,6 +722,7 @@ $minatForm = $recordDitemukan
                 data-form-feedback
                 aria-live="polite">
             </p>
+
         </form>
 
         <?php if (isset($_GET["id"])): ?>
@@ -707,9 +747,11 @@ $minatForm = $recordDitemukan
             <h3>Data Kontak dari Basis Data</h3>
 
             <?php if (count($dataKontak) > 0): ?>
+
                 <div class="kontak-grid">
 
                     <?php foreach ($dataKontak as $data): ?>
+
                         <section class="kontak-card">
 
                             <p>
@@ -764,11 +806,15 @@ $minatForm = $recordDitemukan
                             </p>
 
                         </section>
+
                     <?php endforeach; ?>
 
                 </div>
+
             <?php else: ?>
+
                 <p>Belum ada data kontak yang tersimpan.</p>
+
             <?php endif; ?>
         </article>
 

@@ -169,3 +169,27 @@ Atribut `onsubmit="return false;"` pada elemen formulir sudah dihapus agar formu
 **Status:** Selesai.
 
 **Catatan kendala:** Tidak ada.
+## D.4 Memisahkan Tombol Formulir Tambah dan Edit
+
+**Hasil pemeriksaan formulir tambah:**
+
+- Tombol Kirim: Ditampilkan.
+- Tombol Batal: Ditampilkan.
+
+**Hasil pemeriksaan formulir edit:**
+
+- Tombol Simpan Perubahan: Ditampilkan.
+- Tautan Batal: Ditampilkan.
+- Tujuan tautan Batal: Sesuai, kembali ke halaman utama bagian formulir kontak.
+
+**Hasil pemeriksaan record tidak ditemukan:**
+
+- Tombol pengiriman formulir: Tidak ditampilkan.
+
+**Catatan hasil pengujian:**
+
+Pemisahan tombol formulir tambah dan edit dilakukan berdasarkan kondisi data kontak. Pada formulir tambah ditampilkan tombol Kirim dan Batal. Pada formulir edit ditampilkan tombol Simpan Perubahan dan tautan Batal. Apabila record tidak ditemukan, tombol pengiriman formulir tidak ditampilkan.
+
+**Status:** Selesai
+
+**Catatan kendala:** Tidak ada.
