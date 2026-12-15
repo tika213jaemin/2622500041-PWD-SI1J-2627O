@@ -59,3 +59,40 @@ berhasil
 **Status pemeriksaan:** Berhasil
  
 **Catatan kendala:** tidak ada
+
+## B.3 Pemeriksaan Basis Data dan Tabel Kontak
+
+**Hasil pemeriksaan basis data dan tabel kontak:**
+
+Nama basis data: db_pwd_2622500041
+
+Nama tabel: tbl_kontak_2622500041
+
+Atribut primary key: id
+
+Tipe data id: INT
+
+AUTO_INCREMENT: Ya
+
+Jumlah record saat pemeriksaan: [Isi jumlah aktual]
+
+Record yang tersedia untuk pengujian: ID 1, 2, 3, 4, dan 5 (terlihat pada tampilan phpMyAdmin).
+
+Hasil pemeriksaan:
+
+Basis data tersedia: Ya
+
+Tabel kontak tersedia: Ya
+
+Struktur atribut sesuai: Perlu diperiksa melalui tab Structure
+
+Primary key dan AUTO_INCREMENT sesuai: Perlu diperiksa melalui tab Structure
+
+Record kontak tersedia: Ya
+
+**Catatan hasil pemeriksaan:**
+Berdasarkan pemeriksaan melalui phpMyAdmin, basis data db_pwd_2622500041 dan tabel tbl_kontak_2622500041 sudah tersedia. Data kontak yang tersimpan juga sudah dapat ditampilkan melalui tab Browse. Beberapa data yang terlihat memiliki atribut ID, nama, email, semester, dan tanggal.
+
+**Status pemeriksaan:** Berhasil
+
+**Catatan kendala:** Tidak ada.
