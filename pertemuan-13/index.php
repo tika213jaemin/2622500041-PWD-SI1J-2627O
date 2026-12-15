@@ -20,7 +20,7 @@ $namaMahasiswa = "Atikah Lutfiah Ramadhani Rahman";
 $programStudi = "SI";
 $tahunAkademik = "2026/2027";
 $semester = 1;
-$ipk = 0.00;
+$ipk = 4.00;
 $statusAktif = true;
 $catatanTambahan = null;
 
