@@ -120,3 +120,19 @@ Selanjutnya, data masukan dinormalisasi dan divalidasi sebelum diproses mengguna
 **Status pembelajaran:** Selesai
 
 **Perubahan kode:** Belum ada. Pembahasan bagian C berfokus pada pemahaman konsep dan alur pengembangan P14.
+## D.1 Pemeriksaan Struktur Formulir Edit
+
+**Berkas yang diperiksa:** `index.php`
+
+- Elemen formulir: `#contactForm`
+- Metode formulir: `POST`
+- Tujuan pengiriman: `index.php`
+- Pencegahan pengiriman pada mode edit: Ditemukan
+- Data lama pada formulir edit: Ditampilkan
+- Tombol formulir tambah: Tersedia
+
+**Hasil pemeriksaan aktual:**
+
+Berdasarkan pemeriksaan pada halaman aplikasi, struktur formulir pada mode tambah dan edit sudah tersedia. Formulir menggunakan metode POST dengan tujuan pengiriman ke `index.php`. Pada mode edit, data kontak yang sebelumnya tersimpan dapat ditampilkan kembali sebagai nilai awal formulir. Tombol Kirim dan Batal juga masih tersedia pada formulir.
+
+**Status pemeriksaan:** Selesai
