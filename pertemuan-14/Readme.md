@@ -136,3 +136,17 @@ Selanjutnya, data masukan dinormalisasi dan divalidasi sebelum diproses mengguna
 Berdasarkan pemeriksaan pada halaman aplikasi, struktur formulir pada mode tambah dan edit sudah tersedia. Formulir menggunakan metode POST dengan tujuan pengiriman ke `index.php`. Pada mode edit, data kontak yang sebelumnya tersimpan dapat ditampilkan kembali sebagai nilai awal formulir. Tombol Kirim dan Batal juga masih tersedia pada formulir.
 
 **Status pemeriksaan:** Selesai
+## D.2 Mengaktifkan Pengiriman Formulir Edit
+
+- Berkas: `index.php`
+- Lokasi perubahan: Elemen pembuka `#contactForm`
+- Metode pengiriman: `POST`
+- Atribut `onsubmit="return false;"`: Sudah dihapus
+
+**Hasil pemeriksaan aktual:**
+
+Atribut `onsubmit="return false;"` pada elemen formulir sudah dihapus agar formulir edit dapat mengirimkan data menggunakan metode POST. Dengan perubahan ini, formulir sudah disiapkan untuk proses pengiriman data edit ke `index.php`.
+
+**Status:** Selesai
+
+**Catatan:** Pengiriman formulir edit sudah diaktifkan. Informasi aksi dan primary key akan ditambahkan pada tahap berikutnya.

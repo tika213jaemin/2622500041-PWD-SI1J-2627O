@@ -539,8 +539,7 @@ $minatForm = $recordDitemukan
                 <?= !$modeEdit ? 'data-validation="contact"' : '' ?>
                 action="index.php"
                 method="post"
-                novalidate
-                <?= $modeEdit ? 'onsubmit="return false;"' : '' ?>>
+                novalidate>
 
                 <div class="form-group">
                     <label for="nama">Nama Lengkap</label><br>
