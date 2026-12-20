@@ -136,30 +136,30 @@ if (isset($_GET["id"])) {
     }
 }
 
-// P14: Menerima dan memvalidasi permintaan formulir.
+// P12/P14: Memproses formulir tambah dan edit.
+$errors = [];
+
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    
 
-    $errors = [];
-
-    // Memeriksa aksi formulir melalui POST.
+    // P14: Memeriksa aksi formulir melalui POST.
     $aksiForm = is_string($_POST["aksi"] ?? null)
         ? $_POST["aksi"]
         : "";
 
     $idUpdate = null;
 
-    // Memastikan aksi hanya tambah atau update.
+    // P14: Memastikan aksi formulir sesuai dengan operasi yang diizinkan.
     if (!in_array($aksiForm, ["tambah", "update"], true)) {
         $_SESSION["form_errors"] = [
-            "Aksi formulir tidak valid."
+            "Aksi formulir tidak valid. Tidak ada perubahan data yang dilakukan."
         ];
+        $_SESSION["blokir_form"] = true;
 
         header("Location: index.php#contact");
         exit;
     }
 
-    // Mengambil primary key jika formulir edit.
+    // P14: Memvalidasi primary key sebelum proses UPDATE.
     if ($aksiForm === "update") {
         $idInput = is_string($_POST["id"] ?? null)
             ? trim($_POST["id"])
@@ -183,6 +183,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
+    // Kode pengambilan dan pemrosesan data formulir dilanjutkan pada bagian F.
     // Mengambil data formulir.
     $nama = is_string($_POST["nama"] ?? null)
         ? trim($_POST["nama"])
