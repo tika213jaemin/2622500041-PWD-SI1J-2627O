@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -139,6 +138,7 @@ if (isset($_GET["id"])) {
 
 // P14: Menerima dan memvalidasi permintaan formulir.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    
 
     $errors = [];
 
@@ -173,8 +173,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if ($idUpdate === false) {
             $_SESSION["form_errors"] = [
-                "ID data tidak valid."
+                "ID data tidak valid. Perubahan tidak dapat disimpan."
             ];
+            $_SESSION["old_input"] = [];
+            $_SESSION["blokir_form"] = true;
 
             header("Location: index.php#contact");
             exit;
@@ -461,35 +463,57 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
+// P14: Jika pengiriman UPDATE gagal, kembali ke mode edit record yang sama.
+// Dilakukan SEBELUM session dihapus agar pesan kesalahan dan input lama tidak hilang.
+if (isset($_SESSION["edit_id"]) && !isset($_GET["id"])) {
+    $idRedirect = (int) $_SESSION["edit_id"];
+    unset($_SESSION["edit_id"]);
+
+    header("Location: index.php?id=" . $idRedirect . "#contact");
+    exit;
+}
+
 // Mengambil pesan sementara dari session.
 $errors = $_SESSION["form_errors"] ?? [];
 $statusValidasi = $_SESSION["status_validasi"] ?? "";
 $oldInput = $_SESSION["old_input"] ?? [];
-$editIdSession = $_SESSION["edit_id"] ?? null;
+$blokirForm = $_SESSION["blokir_form"] ?? false;
 
 unset($_SESSION["form_errors"]);
 unset($_SESSION["status_validasi"]);
 unset($_SESSION["old_input"]);
 unset($_SESSION["edit_id"]);
+unset($_SESSION["blokir_form"]);
 
-// P13 dan P14: Menentukan mode formulir.
-$modeEdit = isset($_GET["id"]) || $editIdSession !== null;
-
-if ($editIdSession !== null && !isset($_GET["id"])) {
-    $idRedirect = (int) $editIdSession;
-    header("Location: index.php?id=" . $idRedirect . "#contact");
-    exit;
-}
-
+// P13 dan P14: Menentukan mode formulir dan status record.
+$modeEdit = isset($_GET["id"]);
 $recordDitemukan = ($dataEdit !== null);
 
-$nilaiForm = $recordDitemukan
-    ? $dataEdit
-    : $oldInput;
+// Menentukan sumber nilai awal formulir:
+// 1) input lama jika pengiriman sebelumnya gagal, 2) data record pada mode edit, 3) kosong.
+if (count($oldInput) > 0) {
+    $nilaiForm = $oldInput;
+} elseif ($recordDitemukan) {
+    $nilaiForm = $dataEdit;
+} else {
+    $nilaiForm = [];
+}
 
-$minatForm = $recordDitemukan
-    ? array_map("trim", explode(",", $dataEdit["minat"] ?? ""))
-    : ($oldInput["minat"] ?? []);
+// Menentukan pilihan checkbox minat (larik).
+if (count($oldInput) > 0) {
+    $minatForm = $oldInput["minat"] ?? [];
+} elseif ($recordDitemukan) {
+    $minatForm = array_map(
+        "trim",
+        explode(",", (string) ($dataEdit["minat"] ?? ""))
+    );
+} else {
+    $minatForm = [];
+}
+
+if (!is_array($minatForm)) {
+    $minatForm = [];
+}
 
 ?>
 
@@ -818,7 +842,14 @@ $minatForm = $recordDitemukan
                     required><?= bersihkan($nilaiForm["pesan"] ?? ""); ?></textarea>
             </div>
 
-            <?php if ($modeEdit && $recordDitemukan): ?>
+            <?php if ($blokirForm): ?>
+
+                <p>
+                    Formulir dinonaktifkan sementara karena ID tidak valid.
+                    Muat ulang halaman untuk mengisi kembali.
+                </p>
+
+            <?php elseif ($modeEdit && $recordDitemukan): ?>
 
                 <button type="submit">Simpan Perubahan</button>
 

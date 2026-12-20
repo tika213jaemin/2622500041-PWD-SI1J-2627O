@@ -1,4 +1,3 @@
-
 <?php
 
 // Konfigurasi koneksi ke basis data MySQL.
