@@ -253,3 +253,16 @@ Tidak ada
  
 **Catatan kendala:** 
 Tidak ada
+## F.3 Validasi Data Masukan 
+ 
+Validasi sisi peladen telah disesuaikan untuk memeriksa nama, email, semester, tanggal, jenis 
+pesan, minat, program studi, dan pesan. 
+ 
+**Hasil pemeriksaan aktual:** 
+ - Nama: Atikah Lutfiah Ramadhani Rahman- Email: 2622500041@mahasiswa.atmaluhur.ac.id - Semester: Sesuai
+ ggal: Sesuai - Jenis pesan: Sesuai - Minat: Sesuai - Program studi: Sesuai- Pesan: Sesuai
+ 
+**Status:** Selesai
+ 
+**Catatan kendala:** 
+Tidak ada
