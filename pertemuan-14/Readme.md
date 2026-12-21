@@ -232,3 +232,14 @@ Posisi pemeriksaan: Sebelum proses pengambilan dan validasi data formulir.
  
 **Catatan kendala:** 
  "Tidak ada"
+
+ ## F.1 Pengambilan Data Masukan Formulir 
+ - Berkas: `index.php` - Sumber data: `$_POST` - Data teks: nama, email, semester, tanggal, jenis pesan, program studi, dan pesan. - Data checkbox: `minat` - Pemeriksaan tipe data: `is_string()` dan `is_array()` - Pembatasan pilihan checkbox: `HTML` dan `CSS` - Penghapusan pilihan ganda: `array_unique()` 
+ 
+**Hasil pemeriksaan aktual:** 
+ Pemeriksaan pengambilan kode elemen formulir $_POST diperiksa menggunakan is_string(), data tersebut berhasil
+ 
+**Status:** Selesai
+ 
+**Catatan kendala:** 
+Tidak ada
