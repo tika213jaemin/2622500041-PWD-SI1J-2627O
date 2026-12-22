@@ -296,3 +296,297 @@ Tidak ada
 **Status:** Selesai
 **Catatan kendala:** 
 Tidak ada
+## G.2 Penyusunan Kueri UPDATE
+Nama tabel: tbl_kontak_2622500041
+Variabel kueri: $sqlUpdate
+Jumlah atribut yang diperbarui: 8
+Kondisi record: WHERE id = ?
+Penggabungan pilihan minat: implode(", ", $minatValid)
+
+Hasil pemeriksaan aktual:
+
+Kueri memperbarui delapan atribut pada satu tabel. Kolom semester memakai nama semster sesuai struktur tabel.
+
+Status: Selesai
+
+## G.3 Persiapan Kueri UPDATE
+Fungsi: mysqli_prepare()
+Koneksi: $koneksi
+Kueri: $sqlUpdate
+Variabel statement: $stmtUpdate
+
+Hasil pemeriksaan aktual:
+
+Statement disiapkan menggunakan $koneksi dan $sqlUpdate, lalu disimpan pada $stmtUpdate.
+
+Status: Selesai
+
+## G.4 Pengikatan Parameter UPDATE
+Fungsi: mysqli_stmt_bind_param()
+Statement: $stmtUpdate
+String tipe: ssisssssi
+Jumlah parameter: 9
+Primary key: $idUpdate
+
+Hasil pemeriksaan aktual:
+
+Jumlah placeholder, jumlah variabel, dan tipe parameter sama-sama sembilan, dengan urutan yang sesuai.
+
+Status: Selesai
+
+## G.5 Eksekusi Kueri UPDATE
+Fungsi eksekusi: mysqli_stmt_execute()
+Statement: $stmtUpdate
+Pesan keberhasilan: $_SESSION["status_validasi"]
+Pesan kegagalan: $_SESSION["form_errors"]
+Pemertahanan nilai masukan: $_SESSION["old_input"]
+Penutupan statement: mysqli_stmt_close()
+
+Hasil pemeriksaan aktual:
+
+Eksekusi dilakukan setelah parameter diikat. Hasil berhasil dan gagal ditangani, lalu statement ditutup.
+
+Status: Selesai
+
+## G.6 Penanganan Hasil dan Kegagalan UPDATE
+Record tidak ditemukan atau tidak dapat diperiksa: Ditangani
+Kueri UPDATE gagal disiapkan: Ditangani
+Eksekusi UPDATE gagal: Ditangani
+Eksekusi UPDATE berhasil: Ditangani
+Nilai masukan dipertahankan ketika gagal: Ya
+Statement ditutup: Ya
+Kode CREATE P13 tetap dipertahankan: Ya
+
+Catatan hasil pemeriksaan:
+
+Cabang UPDATE dan CREATE terpisah. mysqli_report(MYSQLI_REPORT_OFF) ditambahkan agar percabangan gagal berjalan pada PHP 8.1 ke atas.
+
+Status: Selesai
+
+Catatan kendala: Tidak ada.
+
+## H.1 Memahami Pola PRG
+Metode pengiriman formulir: POST
+Metode setelah redirect: GET
+Fungsi redirect: header()
+Penghentian pemrosesan: exit
+Penyimpanan pesan sementara: Session
+
+Hasil pemeriksaan aktual:
+
+Pemrosesan POST berada sebelum HTML dan diakhiri dengan redirect.
+
+Status: Selesai
+
+## H.2 Penentuan Tujuan Redirect
+Variabel pemeriksaan: $updateGagal
+Kondisi: Aksi update dan terdapat pesan kesalahan.
+Tujuan ketika UPDATE gagal: index.php?id={id}#contact
+Tujuan ketika UPDATE berhasil: index.php#contact
+Fungsi redirect: header()
+Penghentian pemrosesan: exit
+
+Hasil pemeriksaan aktual:
+
+Redirect pada akhir blok POST hanya satu dan tujuannya ditentukan oleh $updateGagal.
+
+Status: Selesai
+
+Catatan kendala: Tidak ada.
+
+## H.3 Pemertahanan Konteks Edit
+Kondisi kegagalan UPDATE: Sesuai
+Primary key disertakan pada tujuan redirect ketika gagal: Ya
+Tujuan redirect ketika gagal: index.php?id={id}#contact
+Tujuan redirect ketika berhasil: index.php#contact
+
+Catatan hasil pemeriksaan:
+
+Saat UPDATE gagal, parameter id yang sama disertakan kembali. Saat berhasil, tanpa parameter id.
+
+Status: Selesai
+
+## H.4 Penampilan Flash Message
+Variabel pesan kesalahan: $errors
+Variabel pesan keberhasilan: $statusValidasi
+Tampilan pesan kesalahan: form-feedback-error
+Tampilan pesan keberhasilan: form-feedback-success
+Fungsi penanganan keluaran: bersihkan()
+
+Hasil pemeriksaan aktual:
+
+Pesan kesalahan: Tersedia
+Pesan keberhasilan: Tersedia
+Posisi pesan: Sebelum formulir
+
+Status: Selesai
+
+## H.5 Pengelolaan Flash Message dan Session
+
+Hasil pemeriksaan aktual:
+
+Pengambilan form_errors: Sesuai
+Pengambilan status_validasi: Sesuai
+Pengambilan old_input: Sesuai
+Pemeriksaan hasOldInput: Sesuai
+Pengambilan blokir_form: Sesuai
+Penghapusan session setelah diambil: Sesuai
+
+Status: Selesai
+
+Catatan kendala: Tidak ada.
+
+## I.1 Penyimpanan Nilai Masukan ke Session
+
+Hasil pemeriksaan kode:
+
+Validasi gagal: Tersedia
+Record tidak ditemukan: Tersedia
+Kueri UPDATE gagal disiapkan: Tersedia
+Eksekusi UPDATE gagal: Tersedia
+
+Status pemeriksaan: Sesuai
+
+Catatan kendala: Tidak ada.
+
+## I.2 Pengambilan Nilai Masukan dari Session
+
+Hasil pemeriksaan kode:
+
+Pengambilan $oldInput: Sesuai
+Deklarasi $hasOldInput: Sesuai
+Penghapusan $_SESSION["old_input"]: Sesuai
+Urutan penempatan kode: Sesuai
+
+Status pemeriksaan: Sesuai
+
+Catatan kendala: Tidak ada.
+
+## I.3 Penentuan Sumber Nilai Formulir
+
+Hasil pemeriksaan kode:
+
+$nilaiForm menggunakan $dataEdit ketika record ditemukan dan tidak ada old input: Sesuai
+$nilaiForm menggunakan $oldInput ketika old input tersedia: Sesuai
+$minatForm menggunakan sumber nilai yang sesuai: Sesuai
+
+Status pemeriksaan: Sesuai
+
+Catatan kendala: Tidak ada.
+
+## I.4 Pengujian Pemertahanan Nilai Formulir
+
+Belum diuji. Isian di bawah adalah hasil yang diharapkan. Cocokkan dengan pengujian, ubah statusnya, lalu hapus catatan ini.
+
+ID record: [Isi]
+Nama: [Isi]
+
+Hasil pengujian:
+
+Elemen formulir	Hasil tampilan
+Nama	Sesuai
+Email	Sesuai
+Semester	Sesuai
+Tanggal	Sesuai
+Radio jenis pesan	Sesuai
+Checkbox minat	Sesuai
+Select program studi	Sesuai
+Pesan	Sesuai
+
+Catatan hasil pengujian:
+
+Setelah semester diisi 0, muncul pesan "Semester harus berupa angka 1 sampai 14." dan semua isian sebelumnya tetap tampil.
+
+Status pengujian: Belum diuji
+
+Catatan kendala: Belum diuji.
+
+I.5 Pengujian Primary Key dan Record Tidak Ditemukan
+
+Belum diuji. Isian di bawah adalah hasil yang diharapkan. Cocokkan dengan pengujian, ubah statusnya, lalu hapus catatan ini.
+
+ID tidak valid yang diuji: 0
+Pesan kesalahan: Ditampilkan
+Formulir: Tidak diblokir
+ID positif tanpa record: 9999
+Pesan data tidak ditemukan: Ditampilkan
+Formulir edit: Ditampilkan
+Tombol Simpan Perubahan: Tidak ditampilkan
+
+Catatan hasil pengujian:
+
+?id=0 menampilkan "ID data tidak valid.", sedangkan ?id=9999 menampilkan "Data dengan ID tersebut tidak ditemukan."
+
+Status pengujian: Belum diuji
+
+Catatan kendala: Belum diuji.
+
+## J.1 Memastikan Pemisahan Aksi Formulir
+Formulir tambah: aksi = tambah, primary key tidak dikirimkan
+Formulir edit: aksi = update, primary key sesuai ID record yang dipilih
+Record tidak ditemukan: aksi dan primary key UPDATE tidak dikirimkan
+
+Catatan hasil pemeriksaan:
+
+Kedua mode mengirimkan aksi yang berbeda melalui input tersembunyi.
+
+Status: Selesai
+
+Catatan kendala: Tidak ada.
+
+## J.2 Memastikan Formulir Edit Berdasarkan Record
+
+Belum diuji. Isian di bawah adalah hasil yang diharapkan. Cocokkan dengan pengujian, ubah statusnya, lalu hapus catatan ini.
+
+Data awal formulir: Ditampilkan
+Tombol Simpan Perubahan: Ditampilkan
+Tautan Batal: Ditampilkan
+Pesan data tidak ditemukan: Ditampilkan
+Tombol pengiriman saat record tidak ditemukan: Tidak ditampilkan
+Tombol Kirim dan Batal mode tambah: Ditampilkan
+
+Catatan hasil pengujian:
+
+Tombol Simpan Perubahan hanya muncul jika record ditemukan.
+
+Status: Belum diuji
+
+Catatan kendala: Belum diuji.
+
+## J.3 Menerapkan dan Menguji Kondisi Penampilan Formulir
+
+Belum diuji. Isian di bawah adalah hasil yang diharapkan. Cocokkan dengan pengujian, ubah statusnya, lalu hapus catatan ini.
+
+Kondisi penampilan: if (!$blokirForm)
+Pengujian kondisi normal: Formulir ditampilkan
+Pengujian sementara $blokirForm = true: Formulir disembunyikan
+Setelah perintah sementara dihapus: Formulir ditampilkan
+Perintah pengujian sementara sudah dihapus: Ya
+
+Catatan hasil pengujian:
+
+Penampilan formulir mengikuti nilai $blokirForm.
+
+Status: Belum diuji
+
+Catatan kendala: Belum diuji.
+
+## J.4 Memverifikasi Hasil UPDATE melalui READ
+
+Belum diuji. Isian di bawah adalah hasil yang diharapkan. Cocokkan dengan pengujian, ubah statusnya, lalu hapus catatan ini.
+
+ID record: [Isi]
+Nama sebelum UPDATE: [Isi]
+Nama setelah UPDATE: [Isi]
+Proses UPDATE: Berhasil
+Pesan keberhasilan: Ditampilkan
+Data terbaru pada READ: Ditampilkan
+Kesesuaian data hasil READ: Sesuai
+
+Catatan hasil pengujian:
+
+Muncul pesan "Perubahan data berhasil disimpan." dan daftar kontak menampilkan data terbaru.
+
+Status: Belum diuji
+
+Catatan kendala: Belum diuji.

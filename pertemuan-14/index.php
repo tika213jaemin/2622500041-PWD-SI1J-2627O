@@ -4,6 +4,9 @@ session_start();
 require_once("fungsi.php");
 require_once("koneksi.php");
 
+// P14: agar kegagalan kueri ditangani percabangan if (PHP 8.1+ melempar exception).
+mysqli_report(MYSQLI_REPORT_OFF);
+
 // Inisialisasi variabel.
 $errors = [];
 $statusValidasi = "";
@@ -140,8 +143,7 @@ if (isset($_GET["id"])) {
 $errors = [];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-// Pemrosesan formulir
-}
+    // Pemrosesan formulir
     // P14: Memeriksa aksi formulir melalui POST.
     $aksiForm = is_string($_POST["aksi"] ?? null)
         ? $_POST["aksi"]
@@ -229,6 +231,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
+    // Menghapus pilihan checkbox yang mungkin terkirim lebih dari sekali.
+    $minatValid = array_values(array_unique($minatValid));
+
     // Validasi nama.
     if (strlen($nama) < 3 || strlen($nama) > 50) {
         $errors[] = "Nama harus diisi 3 sampai 50 karakter.";
@@ -289,29 +294,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($pesan === "" || strlen($pesan) > 300) {
         $errors[] = "Pesan harus diisi dan maksimal 300 karakter.";
     }
-   $minatValid = array_values(array_unique($minatValid)); 
- 
-// Validasi sisi peladen (diperbarui di P14). 
-if (strlen($nama) < 3 || strlen($nama) > 50) $errors[] = "Nama harus diisi 3 sampai 50 karakter."; 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = "Alamat email tidak valid."; 
-$semesterValid = filter_var($semesterForm, FILTER_VALIDATE_INT); 
-if ($semesterValid === false || $semesterValid < 1 || $semesterValid > 14) $errors[] = "Semester harus 
-berupa angka 1 sampai 14."; 
-$tanggalValid = false; 
-if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) { 
-  $bagianTanggal = explode("-", $tanggal); 
-  $tanggalValid = checkdate((int) $bagianTanggal[1], (int) $bagianTanggal[2], (int) $bagianTanggal[0]); 
-} 
-if (!$tanggalValid) $errors[] = "Tanggal kunjungan tidak valid."; 
-if (!in_array($jenisPesan, ["pertanyaan", "saran"], true)) $errors[] = "Jenis pesan tidak valid."; 
-if (count($minatValid) === 0) $errors[] = "Pilih minimal satu topik yang diminati."; 
-if (!in_array($prodi, ["SI", "TI"], true)) $errors[] = "Program studi tidak valid."; 
-if ($pesan === "" || strlen($pesan) > 300) $errors[] = "Pesan harus diisi dan maksimal 300 karakter."; 
- 
-// Menyimpan input untuk ditampilkan kembali jika validasi gagal. 
-$oldInput = [];  
-
-    // Menyimpan input agar dapat ditampilkan kembali.
+// Menyimpan input agar dapat ditampilkan kembali.
     $oldInput = [
         "nama" => $nama,
         "email" => $email,
@@ -327,30 +310,57 @@ $oldInput = [];
 
         $_SESSION["form_errors"] = $errors;
         $_SESSION["old_input"] = $oldInput;
-
-        if ($aksiForm === "update") {
-            $_SESSION["edit_id"] = $idUpdate;
-        }
-
         unset($_SESSION["status_validasi"]);
 
-    } else {
+    } elseif ($aksiForm === "update") {
 
-        $minat = implode(", ", $minatValid);
+        // P14: Memeriksa keberadaan record.
+        $sqlCek = "SELECT id FROM tbl_kontak_2622500041 WHERE id = ?";
+        $stmtCek = mysqli_prepare($koneksi, $sqlCek);
+        $recordAda = false;
 
-        if ($aksiForm === "tambah") {
+        if ($stmtCek) {
+            mysqli_stmt_bind_param($stmtCek, "i", $idUpdate);
 
-            // P12: Menyimpan data baru (Create).
-            $sqlInsert = "INSERT INTO tbl_kontak_2622500041
-                (nama, email, semster, tanggal, jenis_pesan, minat, prodi, pesan)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+            if (mysqli_stmt_execute($stmtCek)) {
+                $hasilCek = mysqli_stmt_get_result($stmtCek);
+                $recordAda = $hasilCek && mysqli_num_rows($hasilCek) === 1;
 
-            $stmt = mysqli_prepare($koneksi, $sqlInsert);
+                if ($hasilCek) {
+                    mysqli_free_result($hasilCek);
+                }
+            }
 
-            if ($stmt) {
+            mysqli_stmt_close($stmtCek);
+        }
+
+        if (!$recordAda) {
+            $_SESSION["form_errors"] = [
+                "Data yang akan diubah tidak ditemukan atau tidak dapat diperiksa."
+            ];
+            $_SESSION["old_input"] = $oldInput;
+
+        } else {
+            $minat = implode(", ", $minatValid);
+
+            // P14: Memperbarui data menggunakan UPDATE.
+            $sqlUpdate = "UPDATE tbl_kontak_2622500041
+                SET nama = ?,
+                    email = ?,
+                    semster = ?,
+                    tanggal = ?,
+                    jenis_pesan = ?,
+                    minat = ?,
+                    prodi = ?,
+                    pesan = ?
+                WHERE id = ?";
+
+            $stmtUpdate = mysqli_prepare($koneksi, $sqlUpdate);
+
+            if ($stmtUpdate) {
                 mysqli_stmt_bind_param(
-                    $stmt,
-                    "ssisssss",
+                    $stmtUpdate,
+                    "ssisssssi",
                     $nama,
                     $email,
                     $semesterValid,
@@ -358,141 +368,90 @@ $oldInput = [];
                     $jenisPesan,
                     $minat,
                     $prodi,
-                    $pesan
+                    $pesan,
+                    $idUpdate
                 );
 
-                if (mysqli_stmt_execute($stmt)) {
+                if (mysqli_stmt_execute($stmtUpdate)) {
                     $_SESSION["status_validasi"] =
-                        "Data berhasil disimpan ke database.";
+                        "Perubahan data berhasil disimpan.";
 
                     unset($_SESSION["form_errors"]);
                     unset($_SESSION["old_input"]);
                 } else {
-                    $_SESSION["form_errors"] = [
-                        "Data gagal disimpan ke database: " .
-                        mysqli_stmt_error($stmt)
-                    ];
+                    $_SESSION["form_errors"] = ["Perubahan data gagal disimpan ke database."];
 
                     $_SESSION["old_input"] = $oldInput;
                 }
 
-                mysqli_stmt_close($stmt);
+                mysqli_stmt_close($stmtUpdate);
+            } else {
+                $_SESSION["form_errors"] = ["Kueri UPDATE gagal disiapkan."];
+
+                $_SESSION["old_input"] = $oldInput;
+            }
+        }
+
+    } else {
+
+        $minat = implode(", ", $minatValid);
+
+        // P12: Menyimpan data baru (Create).
+        $sqlInsert = "INSERT INTO tbl_kontak_2622500041
+            (nama, email, semster, tanggal, jenis_pesan, minat, prodi, pesan)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        $stmt = mysqli_prepare($koneksi, $sqlInsert);
+
+        if ($stmt) {
+            mysqli_stmt_bind_param(
+                $stmt,
+                "ssisssss",
+                $nama,
+                $email,
+                $semesterValid,
+                $tanggal,
+                $jenisPesan,
+                $minat,
+                $prodi,
+                $pesan
+            );
+
+            if (mysqli_stmt_execute($stmt)) {
+                $_SESSION["status_validasi"] =
+                    "Data berhasil disimpan ke database.";
+
+                unset($_SESSION["form_errors"]);
+                unset($_SESSION["old_input"]);
             } else {
                 $_SESSION["form_errors"] = [
-                    "Kueri penyimpanan data gagal disiapkan: " .
-                    mysqli_error($koneksi)
+                    "Data gagal disimpan ke database: " .
+                    mysqli_stmt_error($stmt)
                 ];
 
                 $_SESSION["old_input"] = $oldInput;
             }
 
-        } elseif ($aksiForm === "update") {
+            mysqli_stmt_close($stmt);
+        } else {
+            $_SESSION["form_errors"] = [
+                "Kueri penyimpanan data gagal disiapkan: " .
+                mysqli_error($koneksi)
+            ];
 
-            // P14: Memeriksa keberadaan record.
-            $sqlCek = "SELECT id FROM tbl_kontak_2622500041 WHERE id = ?";
-            $stmtCek = mysqli_prepare($koneksi, $sqlCek);
-
-            if (!$stmtCek) {
-                $_SESSION["form_errors"] = [
-                    "Kueri pemeriksaan data gagal disiapkan."
-                ];
-
-                $_SESSION["old_input"] = $oldInput;
-                $_SESSION["edit_id"] = $idUpdate;
-
-            } else {
-                mysqli_stmt_bind_param($stmtCek, "i", $idUpdate);
-                mysqli_stmt_execute($stmtCek);
-
-                $hasilCek = mysqli_stmt_get_result($stmtCek);
-                $recordAda = $hasilCek &&
-                    mysqli_num_rows($hasilCek) > 0;
-
-                if ($hasilCek) {
-                    mysqli_free_result($hasilCek);
-                }
-
-                mysqli_stmt_close($stmtCek);
-
-                if (!$recordAda) {
-                    $_SESSION["form_errors"] = [
-                        "Data dengan ID tersebut tidak ditemukan."
-                    ];
-
-                    $_SESSION["old_input"] = $oldInput;
-
-                } else {
-
-                    // P14: Memperbarui data menggunakan UPDATE.
-                    $sqlUpdate = "UPDATE tbl_kontak_2622500041
-                        SET nama = ?,
-                            email = ?,
-                            semster = ?,
-                            tanggal = ?,
-                            jenis_pesan = ?,
-                            minat = ?,
-                            prodi = ?,
-                            pesan = ?
-                        WHERE id = ?";
-
-                    $stmtUpdate = mysqli_prepare($koneksi, $sqlUpdate);
-
-                    if ($stmtUpdate) {
-                        mysqli_stmt_bind_param(
-                            $stmtUpdate,
-                            "ssisssssi",
-                            $nama,
-                            $email,
-                            $semesterValid,
-                            $tanggal,
-                            $jenisPesan,
-                            $minat,
-                            $prodi,
-                            $pesan,
-                            $idUpdate
-                        );
-
-                        if (mysqli_stmt_execute($stmtUpdate)) {
-                            $_SESSION["status_validasi"] =
-                                "Data berhasil diperbarui.";
-
-                            unset($_SESSION["form_errors"]);
-                            unset($_SESSION["old_input"]);
-                        } else {
-                            $_SESSION["form_errors"] = [
-                                "Data gagal diperbarui: " .
-                                mysqli_stmt_error($stmtUpdate)
-                            ];
-
-                            $_SESSION["old_input"] = $oldInput;
-                        }
-
-                        mysqli_stmt_close($stmtUpdate);
-                    } else {
-                        $_SESSION["form_errors"] = [
-                            "Kueri UPDATE gagal disiapkan: " .
-                            mysqli_error($koneksi)
-                        ];
-
-                        $_SESSION["old_input"] = $oldInput;
-                    }
-                }
-            }
+            $_SESSION["old_input"] = $oldInput;
         }
     }
 
-    // PRG: Mengarahkan kembali ke halaman utama.
-    header("Location: index.php#contact");
-    exit;
-}
+    // P14: PRG; pertahankan konteks edit jika proses UPDATE gagal.
+    $updateGagal = ($aksiForm === "update"
+        && count($_SESSION["form_errors"] ?? []) > 0);
 
-// P14: Jika pengiriman UPDATE gagal, kembali ke mode edit record yang sama.
-// Dilakukan SEBELUM session dihapus agar pesan kesalahan dan input lama tidak hilang.
-if (isset($_SESSION["edit_id"]) && !isset($_GET["id"])) {
-    $idRedirect = (int) $_SESSION["edit_id"];
-    unset($_SESSION["edit_id"]);
+    $tujuan = $updateGagal
+        ? "index.php?id=" . $idUpdate . "#contact"
+        : "index.php#contact";
 
-    header("Location: index.php?id=" . $idRedirect . "#contact");
+    header("Location: " . $tujuan);
     exit;
 }
 
@@ -500,43 +459,25 @@ if (isset($_SESSION["edit_id"]) && !isset($_GET["id"])) {
 $errors = $_SESSION["form_errors"] ?? [];
 $statusValidasi = $_SESSION["status_validasi"] ?? "";
 $oldInput = $_SESSION["old_input"] ?? [];
+$hasOldInput = isset($_SESSION["old_input"]);
 $blokirForm = $_SESSION["blokir_form"] ?? false;
 
 unset($_SESSION["form_errors"]);
 unset($_SESSION["status_validasi"]);
 unset($_SESSION["old_input"]);
-unset($_SESSION["edit_id"]);
 unset($_SESSION["blokir_form"]);
 
 // P13 dan P14: Menentukan mode formulir dan status record.
 $modeEdit = isset($_GET["id"]);
 $recordDitemukan = ($dataEdit !== null);
 
-// Menentukan sumber nilai awal formulir:
-// 1) input lama jika pengiriman sebelumnya gagal, 2) data record pada mode edit, 3) kosong.
-if (count($oldInput) > 0) {
-    $nilaiForm = $oldInput;
-} elseif ($recordDitemukan) {
-    $nilaiForm = $dataEdit;
-} else {
-    $nilaiForm = [];
-}
+// P14: Menentukan sumber nilai awal formulir.
+$nilaiForm = ($recordDitemukan && !$hasOldInput) ? $dataEdit : $oldInput;
 
-// Menentukan pilihan checkbox minat (larik).
-if (count($oldInput) > 0) {
-    $minatForm = $oldInput["minat"] ?? [];
-} elseif ($recordDitemukan) {
-    $minatForm = array_map(
-        "trim",
-        explode(",", (string) ($dataEdit["minat"] ?? ""))
-    );
-} else {
-    $minatForm = [];
-}
-
-if (!is_array($minatForm)) {
-    $minatForm = [];
-}
+// P14: Menentukan pilihan checkbox minat (larik).
+$minatForm = ($recordDitemukan && !$hasOldInput)
+    ? array_map("trim", explode(",", (string) $dataEdit["minat"]))
+    : ($oldInput["minat"] ?? []);
 
 ?>
 
@@ -711,6 +652,19 @@ if (!is_array($minatForm)) {
             </a>.
         </p>
 
+        <?php if (count($errors) > 0): ?>
+            <ul class="form-feedback-error">
+                <?php foreach ($errors as $error): ?>
+                    <li><?= bersihkan($error); ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php elseif ($statusValidasi !== ""): ?>
+            <p class="form-feedback-success">
+                <?= bersihkan($statusValidasi); ?>
+            </p>
+        <?php endif; ?>
+
+        <?php if (!$blokirForm): ?>
         <form
             id="contactForm"
             class="js-contact-form <?= $modeEdit ? 'form-edit' : 'form-tambah' ?>"
@@ -728,6 +682,12 @@ if (!is_array($minatForm)) {
             <?php elseif (!$modeEdit): ?>
                 <input type="hidden" name="aksi" value="tambah">
             <?php endif; ?>
+
+            <p
+                class="form-feedback"
+                data-form-feedback
+                aria-live="polite">
+            </p>
 
             <div class="form-group">
                 <label for="nama">Nama Lengkap</label><br>
@@ -865,14 +825,7 @@ if (!is_array($minatForm)) {
                     required><?= bersihkan($nilaiForm["pesan"] ?? ""); ?></textarea>
             </div>
 
-            <?php if ($blokirForm): ?>
-
-                <p>
-                    Formulir dinonaktifkan sementara karena ID tidak valid.
-                    Muat ulang halaman untuk mengisi kembali.
-                </p>
-
-            <?php elseif ($modeEdit && $recordDitemukan): ?>
+            <?php if ($modeEdit && $recordDitemukan): ?>
 
                 <button type="submit">Simpan Perubahan</button>
 
@@ -886,30 +839,11 @@ if (!is_array($minatForm)) {
 
             <?php endif; ?>
 
-            <p
-                class="form-feedback"
-                data-form-feedback
-                aria-live="polite">
-            </p>
-
         </form>
+        <?php endif; ?>
 
         <?php if (isset($_GET["id"])): ?>
             <p><?= bersihkan($pesanEdit); ?></p>
-        <?php endif; ?>
-
-        <?php if (!empty($statusValidasi)): ?>
-            <p class="form-feedback-success">
-                <?= bersihkan($statusValidasi); ?>
-            </p>
-        <?php endif; ?>
-
-        <?php if (count($errors) > 0): ?>
-            <ul class="form-feedback-error">
-                <?php foreach ($errors as $error): ?>
-                    <li><?= bersihkan($error); ?></li>
-                <?php endforeach; ?>
-            </ul>
         <?php endif; ?>
 
         <article id="hasilKontak" class="submission-result">
